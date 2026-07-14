@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0E1E2C">
+<title>Pearl Arcade — Shop Spaces Available | Perumbavoor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  :root{
+    --paper:#0E1E2C;
+    --ink:#F2F4F1;
+    --ink-soft:#9DB0BC;
+    --blueprint:#163E5E;
+    --blueprint-line:rgba(255,255,255,.55);
+    --orange:#E4570B;
+    --green:#1C8C5A;
+    --green-soft:#DDF0E6;
+    --booked:#8B9499;
+    --wa:#1FAF54;
+    --radius:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth;background:#0E1E2C!important;color-scheme:dark}
+  @media (forced-colors:active){ html{forced-color-adjust:none} }
+  body{
+    font-family:'Archivo',system-ui,sans-serif;
+    background:#0E1E2C!important;
+    color:#F2F4F1!important;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace}
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:16px 20px;max-width:980px;margin:0 auto;
+  }
+  .brand{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:1.05rem;letter-spacing:.02em}
+  .brand span{color:var(--orange)}
+  .topbar a.call{
+    font-family:'IBM Plex Mono',monospace;font-size:.8rem;font-weight:600;
+    text-decoration:none;color:var(--ink);border:1.5px solid var(--ink);
+    padding:8px 14px;border-radius:999px;
+  }
+
+  /* ---------- hero ---------- */
+  .hero{padding:28px 0 40px;border-bottom:1.5px solid #24384A}
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;font-size:.72rem;font-weight:600;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--orange);
+    display:flex;align-items:center;gap:8px;margin-bottom:14px;
+  }
+  .eyebrow::before{content:"";width:26px;height:2px;background:var(--orange)}
+  h1{
+    font-family:'Bricolage Grotesque',sans-serif;font-weight:800;
+    font-size:clamp(2.4rem,8vw,4.2rem);line-height:1.02;letter-spacing:-.015em;
+  }
+  .h1-sub{
+    font-family:'Bricolage Grotesque',sans-serif;font-weight:400;
+    font-size:clamp(1.05rem,3.4vw,1.4rem);color:var(--ink-soft);margin-top:12px;max-width:34ch;
+  }
+  .h1-ml{margin-top:8px;font-size:1rem;color:#6FB3E8;font-weight:600}
+  .hero-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:'Archivo',sans-serif;font-weight:600;font-size:.95rem;
+    padding:14px 22px;border-radius:999px;text-decoration:none;
+    transition:transform .12s ease;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn-wa{background:var(--wa);color:#fff}
+  .btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+  .stats{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:1.5px;
+    background:#24384A;border:1.5px solid #24384A;border-radius:var(--radius);
+    overflow:hidden;margin-top:34px;
+  }
+  .stat{background:var(--paper);padding:16px 14px}
+  .stat b{
+    display:block;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;
+    font-size:1.5rem;letter-spacing:-.01em;
+  }
+  .stat span{font-family:'IBM Plex Mono',monospace;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+
+  /* ---------- floor plan (blueprint section) ---------- */
+  .plan{background:#163E5E;color:#fff;padding:44px 0 56px;position:relative;border-top:1.5px solid #24384A;border-bottom:1.5px solid #24384A}
+  .plan .grid-bg{
+    position:absolute;inset:0;opacity:.16;pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.4) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.4) 1px,transparent 1px);
+    background-size:36px 36px;
+  }
+  .plan .wrap{position:relative}
+  .plan h2{
+    font-family:'Bricolage Grotesque',sans-serif;font-weight:800;
+    font-size:clamp(1.6rem,5.5vw,2.4rem);letter-spacing:-.01em;
+  }
+  .plan .eyebrow{color:#FFB84D}
+  .plan .eyebrow::before{background:#FFB84D}
+  .plan-note{color:rgba(255,255,255,.75);font-size:.92rem;margin-top:8px;max-width:46ch}
+  .floor-tabs{display:flex;gap:8px;margin:24px 0 18px;flex-wrap:wrap}
+  .floor-tab{
+    font-family:'IBM Plex Mono',monospace;font-size:.78rem;font-weight:600;
+    background:transparent;color:rgba(255,255,255,.75);
+    border:1.5px solid rgba(255,255,255,.4);border-radius:999px;
+    padding:8px 16px;cursor:pointer;
+  }
+  .floor-tab.active{background:#fff;color:var(--blueprint);border-color:#fff}
+  .svg-holder{
+    background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.3);
+    border-radius:var(--radius);padding:14px;
+  }
+  svg{display:block;width:100%;height:auto}
+  .unit{cursor:pointer}
+  .unit rect{
+    fill:rgba(46,190,125,.22);stroke:#4FDB9C;stroke-width:1.4;
+    transition:fill .15s ease;
+  }
+  .unit.booked rect{fill:rgba(255,255,255,.05);stroke:rgba(255,255,255,.32);stroke-dasharray:4 4;cursor:default}
+  .unit:not(.booked):hover rect,.unit.selected rect{fill:rgba(46,190,125,.5)}
+  .unit text{fill:#fff;font-family:'IBM Plex Mono',monospace;pointer-events:none}
+  .unit.booked text{fill:rgba(255,255,255,.45)}
+  .u-code{font-size:9.5px;font-weight:600}
+  .u-size{font-size:7.5px;opacity:.8}
+  .legend{display:flex;gap:18px;margin-top:14px;font-family:'IBM Plex Mono',monospace;font-size:.72rem}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .legend .av i{background:rgba(46,190,125,.4);border:1.4px solid #4FDB9C}
+  .legend .bk i{background:rgba(255,255,255,.05);border:1.4px dashed rgba(255,255,255,.4)}
+  .plan-hint{margin-top:10px;font-size:.8rem;color:rgba(255,255,255,.6)}
+
+
+
+
+  .ph-box{
+    border:1.5px dashed #3A5670;border-radius:var(--radius);
+    background:repeating-linear-gradient(135deg,#152A3B,#152A3B 10px,#122536 10px,#122536 20px);
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    color:rgba(255,255,255,.55);font-family:'IBM Plex Mono',monospace;
+    font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;padding:14px;
+  }
+
+  /* ---------- photos ---------- */
+  .hero-photo{
+    margin-top:30px;border-radius:var(--radius);overflow:hidden;
+    border:1.5px solid #24384A;position:relative;
+  }
+    .hero-photo .cap{
+    position:absolute;left:0;right:0;bottom:0;
+    padding:26px 14px 10px;
+    background:linear-gradient(transparent,rgba(8,18,28,.85));
+    font-family:'IBM Plex Mono',monospace;font-size:.68rem;letter-spacing:.1em;
+    text-transform:uppercase;color:rgba(255,255,255,.85);
+  }
+  .gallery{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+
+  /* ---------- 3D structure ---------- */
+  .struct{padding:48px 0 8px}
+  .struct-holder{
+    position:relative;border:1.5px solid #24384A;border-radius:var(--radius);
+    background:radial-gradient(ellipse at 50% 100%, #14314A 0%, #0E1E2C 70%);
+    overflow:hidden;touch-action:pan-y;
+  }
+  .struct-holder canvas{display:block;width:100%;height:100%}
+  .struct-tag{
+    position:absolute;top:12px;left:14px;
+    font-family:'IBM Plex Mono',monospace;font-size:.68rem;letter-spacing:.12em;
+    color:rgba(255,255,255,.55);text-transform:uppercase;pointer-events:none;
+  }
+  .struct-hint{
+    position:absolute;bottom:12px;right:14px;
+    font-family:'IBM Plex Mono',monospace;font-size:.68rem;
+    color:rgba(255,255,255,.45);pointer-events:none;
+  }
+
+  /* ---------- bottom sheet ---------- */
+  .sheet-backdrop{
+    position:fixed;inset:0;background:rgba(10,20,30,.45);
+    opacity:0;pointer-events:none;transition:opacity .2s ease;z-index:40;
+  }
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;
+    background:#16293A;border-radius:20px 20px 0 0;
+    padding:20px 22px 26px;max-width:520px;margin:0 auto;
+    transform:translateY(105%);transition:transform .25s cubic-bezier(.3,.9,.3,1);
+    box-shadow:0 -8px 40px rgba(0,0,0,.2);
+  }
+  body.sheet-open .sheet{transform:translateY(0)}
+  body.sheet-open .sheet-backdrop{opacity:1;pointer-events:auto}
+  .sheet .grab{width:40px;height:4px;border-radius:4px;background:#2E465A;margin:0 auto 16px}
+  .sheet-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .sheet h3{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:1.5rem}
+  .badge{
+    font-family:'IBM Plex Mono',monospace;font-size:.68rem;font-weight:600;
+    letter-spacing:.06em;text-transform:uppercase;
+    background:rgba(46,190,125,.18);color:#4FDB9C;
+    padding:5px 11px;border-radius:999px;white-space:nowrap;
+  }
+  .sheet-rows{margin:16px 0 20px;border-top:1px solid #2E465A}
+  .srow{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #2E465A;font-size:.92rem}
+  .srow span{color:var(--ink-soft)}
+  .srow b{font-family:'IBM Plex Mono',monospace;font-weight:600}
+  .sheet .btn{width:100%;justify-content:center}
+
+  /* ---------- highlights ---------- */
+  .section{padding:48px 0}
+  h2.sec{
+    font-family:'Bricolage Grotesque',sans-serif;font-weight:800;
+    font-size:clamp(1.6rem,5.5vw,2.2rem);letter-spacing:-.01em;margin-bottom:24px;
+  }
+  .feat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .feat{
+    background:#152A3B;border:1.5px solid #24384A;border-radius:var(--radius);
+    padding:18px 16px;
+  }
+  .feat .fi{font-size:1.4rem;display:block;margin-bottom:10px}
+  .feat b{display:block;font-size:.95rem;margin-bottom:3px}
+  .feat span{font-size:.82rem;color:var(--ink-soft)}
+
+  /* ---------- location ---------- */
+  .loc{background:#122536;border-top:1.5px solid #24384A;border-bottom:1.5px solid #24384A}
+  .loc-list{list-style:none}
+  .loc-list li{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:13px 0;border-bottom:1px solid #24384A;font-size:.95rem;
+  }
+  .loc-list li:last-child{border:none}
+  .loc-list b{font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:.85rem;color:#6FB3E8}
+
+  /* ---------- final CTA ---------- */
+  .final{padding:56px 0;text-align:center}
+  .final h2{
+    font-family:'Bricolage Grotesque',sans-serif;font-weight:800;
+    font-size:clamp(1.8rem,6.5vw,2.6rem);letter-spacing:-.015em;
+  }
+  .final p{color:var(--ink-soft);margin:12px auto 24px;max-width:42ch}
+  .final .btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+  footer{
+    border-top:1.5px solid #24384A;padding:22px 20px;text-align:center;
+    font-family:'IBM Plex Mono',monospace;font-size:.72rem;color:var(--ink-soft);
+  }
+  @media (min-width:700px){
+    .feat-grid{grid-template-columns:repeat(4,1fr)}
+    .stats{max-width:560px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important}
+  }
+</style>
+</head>
+<body style="background:#0E1E2C;color:#F2F4F1">
+
+<div class="topbar">
+  <div class="brand">PEARL <span>ARCADE</span></div>
+  <a class="call" href="tel:+918156967614">CALL</a>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Now leasing · Opening Dec 2026</div>
+    <h1>Shop spaces on Main Road, Perumbavoor.</h1>
+    <p class="h1-sub">A new commercial complex with road-facing shops, offices and parking — right at the town centre.</p>
+    <p class="h1-ml">കടമുറികളും ഓഫീസ് സ്ഥലങ്ങളും ഇപ്പോൾ ബുക്ക് ചെയ്യാം</p>
+    <div class="hero-cta">
+      <a class="btn btn-wa" href="https://wa.me/918156967614?text=Hi%2C%20I%27m%20interested%20in%20a%20shop%20space%20at%20Pearl%20Arcade" target="_blank" rel="noopener">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6c-.1.2-.3.4-.1.7.2.3.8 1.4 1.8 2.2 1.3 1.1 2.3 1.4 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></svg>
+        Enquire on WhatsApp
+      </a>
+      <a class="btn btn-ghost" href="#plan">View floor plan</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>22</b><span>Units</span></div>
+      <div class="stat"><b>G+3</b><span>Floors</span></div>
+      <div class="stat"><b>250+</b><span>Sq ft from</span></div>
+    </div>
+    <div class="hero-photo ph-box" style="height:220px">
+      Elevation view<br>Photo placeholder — real render to be added
+    </div>
+  </div>
+</header>
+
+
+<section class="struct">
+  <div class="wrap">
+    <div class="eyebrow">The structure</div>
+    <h2 class="sec" style="margin-bottom:16px">Built to hold the town's traffic.</h2>
+    <div class="struct-holder" id="structHolder" style="height:340px">
+      <div class="struct-tag">PEARL ARCADE · 3D VIEW</div>
+      <div class="struct-hint">drag to rotate ⟲</div>
+    </div>
+    <div class="gallery" style="margin-top:12px">
+      <div class="ph-box" style="height:150px">Building front view<br>Photo placeholder</div>
+      <div class="ph-box" style="height:150px">Building side view<br>Photo placeholder</div>
+    </div>
+  </div>
+</section>
+
+<section class="plan" id="plan">
+  <div class="grid-bg"></div>
+  <div class="wrap">
+    <div class="eyebrow">Floor plan · Live availability</div>
+    <h2>Pick your space.</h2>
+    <p class="plan-note">Tap any unit to see its size and enquire directly. Solid units are available; dashed units are already booked.</p>
+    <div class="floor-tabs" id="tabs"></div>
+    <div class="svg-holder">
+      <svg id="floorSvg" viewBox="0 0 340 210" role="img" aria-label="Floor plan"></svg>
+    </div>
+    <div class="legend">
+      <span class="av"><i></i>Available</span>
+      <span class="bk"><i></i>Booked</span>
+    </div>
+    <p class="plan-hint">↑ Tap a unit for details &amp; enquiry</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2 class="sec">Built for business.</h2>
+    <div class="feat-grid">
+      <div class="feat"><span class="fi">🛣️</span><b>Main road frontage</b><span>Ground-floor shops face the highway directly</span></div>
+      <div class="feat"><span class="fi">🅿️</span><b>Dedicated parking</b><span>Basement + front parking for customers</span></div>
+      <div class="feat"><span class="fi">🛗</span><b>Lift access</b><span>Passenger lift to all upper floors</span></div>
+      <div class="feat"><span class="fi">🔌</span><b>Power backup</b><span>Generator backup for common areas</span></div>
+      <div class="feat"><span class="fi">💧</span><b>Water &amp; septic</b><span>Independent connections per unit</span></div>
+      <div class="feat"><span class="fi">📶</span><b>Fibre ready</b><span>Ducting in place for broadband lines</span></div>
+      <div class="feat"><span class="fi">🎥</span><b>CCTV coverage</b><span>Common areas monitored 24×7</span></div>
+      <div class="feat"><span class="fi">🧾</span><b>Clear documentation</b><span>Approved plan, ready for registration</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section loc">
+  <div class="wrap">
+    <h2 class="sec">Right where the town moves.</h2>
+    <ul class="loc-list">
+      <li>Perumbavoor Bus Stand <b>400 m</b></li>
+      <li>Private Bus Stand <b>650 m</b></li>
+      <li>Federal Bank / SBI branches <b>200 m</b></li>
+      <li>Government Hospital <b>1.1 km</b></li>
+      <li>Aluva Railway Station <b>16 km</b></li>
+      <li>Cochin International Airport <b>18 km</b></li>
+    </ul>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2>Get in before it opens.</h2>
+    <p>Ground-floor units are moving fast. Book a site visit and see the building in person — construction is on schedule.</p>
+    <div class="btn-row">
+      <a class="btn btn-wa" href="https://wa.me/918156967614?text=Hi%2C%20I%27d%20like%20to%20book%20a%20site%20visit%20at%20Pearl%20Arcade" target="_blank" rel="noopener">Book a site visit</a>
+      <a class="btn btn-ghost" href="tel:+918156967614">Call the builder</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  PEARL ARCADE · MAIN ROAD, PERUMBAVOOR · A SAMPLE PAGE BY VECTRASOURCE
+</footer>
+
+<div class="sheet-backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Unit details">
+  <div class="grab"></div>
+  <div class="sheet-top">
+    <h3 id="sh-code">G-01</h3>
+    <span class="badge" id="sh-badge">Available</span>
+  </div>
+  <div class="sheet-rows">
+    <div class="srow"><span>Floor</span><b id="sh-floor">Ground</b></div>
+    <div class="srow"><span>Carpet area</span><b id="sh-size">420 sq ft</b></div>
+    <div class="srow"><span>Frontage</span><b id="sh-front">Road-facing</b></div>
+    <div class="srow"><span>Advance</span><b>On enquiry</b></div>
+  </div>
+  <a class="btn btn-wa" id="sh-wa" href="#" target="_blank" rel="noopener">Enquire about this unit</a>
+</div>
+
+<script>
+const PHONE = "918156967614";
+
+const FLOORS = [
+  {
+    name:"Ground", tag:"GROUND",
+    units:[
+      {code:"G-01",x:10,y:10,w:52,h:88,sqft:420,front:"Road-facing",booked:false},
+      {code:"G-02",x:66,y:10,w:52,h:88,sqft:410,front:"Road-facing",booked:true},
+      {code:"G-03",x:122,y:10,w:52,h:88,sqft:410,front:"Road-facing",booked:false},
+      {code:"G-04",x:178,y:10,w:52,h:88,sqft:410,front:"Road-facing",booked:false},
+      {code:"G-05",x:234,y:10,w:52,h:88,sqft:415,front:"Road-facing",booked:true},
+      {code:"G-06",x:290,y:10,w:40,h:88,sqft:280,front:"Corner unit",booked:false},
+      {code:"G-07",x:10,y:132,w:100,h:68,sqft:640,front:"Side entry",booked:false},
+      {code:"G-08",x:230,y:132,w:100,h:68,sqft:640,front:"Side entry",booked:false}
+    ],
+    extras:[{x:114,y:132,w:112,h:68,label:"LOBBY · LIFT · STAIRS"}]
+  },
+  {
+    name:"First", tag:"FLOOR 1",
+    units:[
+      {code:"F1-01",x:10,y:10,w:104,h:88,sqft:850,front:"Front block",booked:false},
+      {code:"F1-02",x:118,y:10,w:104,h:88,sqft:850,front:"Front block",booked:false},
+      {code:"F1-03",x:226,y:10,w:104,h:88,sqft:860,front:"Corner block",booked:true},
+      {code:"F1-04",x:10,y:132,w:100,h:68,sqft:620,front:"Rear block",booked:false},
+      {code:"F1-05",x:230,y:132,w:100,h:68,sqft:620,front:"Rear block",booked:false}
+    ],
+    extras:[{x:114,y:132,w:112,h:68,label:"LOBBY · LIFT · STAIRS"}]
+  },
+  {
+    name:"Second", tag:"FLOOR 2",
+    units:[
+      {code:"F2-01",x:10,y:10,w:160,h:88,sqft:1300,front:"Front block",booked:false},
+      {code:"F2-02",x:174,y:10,w:156,h:88,sqft:1280,front:"Front block",booked:false},
+      {code:"F2-03",x:10,y:132,w:100,h:68,sqft:620,front:"Rear block",booked:true},
+      {code:"F2-04",x:230,y:132,w:100,h:68,sqft:620,front:"Rear block",booked:false}
+    ],
+    extras:[{x:114,y:132,w:112,h:68,label:"LOBBY · LIFT · STAIRS"}]
+  },
+  {
+    name:"Third", tag:"FLOOR 3",
+    units:[
+      {code:"F3-01",x:10,y:10,w:320,h:88,sqft:2600,front:"Full front floor",booked:false},
+      {code:"F3-02",x:10,y:132,w:100,h:68,sqft:620,front:"Rear block",booked:false},
+      {code:"F3-03",x:230,y:132,w:100,h:68,sqft:620,front:"Rear block",booked:true}
+    ],
+    extras:[{x:114,y:132,w:112,h:68,label:"LOBBY · LIFT · STAIRS"}]
+  }
+];
+
+const svg = document.getElementById("floorSvg");
+const tabs = document.getElementById("tabs");
+const NS = "http://www.w3.org/2000/svg";
+let currentFloor = 0;
+
+FLOORS.forEach((f,i)=>{
+  const b=document.createElement("button");
+  b.className="floor-tab"+(i===0?" active":"");
+  b.textContent=f.tag;
+  b.onclick=()=>{ currentFloor=i; render(); document.querySelectorAll(".floor-tab").forEach((t,j)=>t.classList.toggle("active",j===i)); };
+  tabs.appendChild(b);
+});
+
+function el(tag,attrs){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e;}
+
+function render(){
+  svg.innerHTML="";
+  const f=FLOORS[currentFloor];
+  // building outline
+  svg.appendChild(el("rect",{x:2,y:2,width:336,height:206,fill:"none",stroke:"rgba(255,255,255,.7)","stroke-width":2,rx:4}));
+  // road label on ground floor
+  if(currentFloor===0){
+    const t=el("text",{x:170,y:7,fill:"rgba(255,255,255,.5)","text-anchor":"middle","font-size":"7","font-family":"IBM Plex Mono, monospace","letter-spacing":"2"});
+    t.textContent="M A I N   R O A D";
+    svg.appendChild(t);
+  }
+  f.extras.forEach(x=>{
+    svg.appendChild(el("rect",{x:x.x,y:x.y,width:x.w,height:x.h,fill:"rgba(255,255,255,.06)",stroke:"rgba(255,255,255,.35)","stroke-width":1,rx:2}));
+    const t=el("text",{x:x.x+x.w/2,y:x.y+x.h/2+3,fill:"rgba(255,255,255,.55)","text-anchor":"middle","font-size":"6.5","font-family":"IBM Plex Mono, monospace"});
+    t.textContent=x.label;
+    svg.appendChild(t);
+  });
+  f.units.forEach(u=>{
+    const g=el("g",{class:"unit"+(u.booked?" booked":""),tabindex:u.booked?"-1":"0",role:"button","aria-label":u.code+" "+u.sqft+" square feet "+(u.booked?"booked":"available")});
+    g.appendChild(el("rect",{x:u.x,y:u.y,width:u.w,height:u.h,rx:3}));
+    const t1=el("text",{x:u.x+u.w/2,y:u.y+u.h/2-2,"text-anchor":"middle",class:"u-code"});
+    t1.textContent=u.code;
+    const t2=el("text",{x:u.x+u.w/2,y:u.y+u.h/2+10,"text-anchor":"middle",class:"u-size"});
+    t2.textContent=u.booked?"BOOKED":u.sqft+" sq ft";
+    g.appendChild(t1);g.appendChild(t2);
+    if(!u.booked){
+      g.addEventListener("click",()=>openSheet(u,f));
+      g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openSheet(u,f);}});
+    }
+    svg.appendChild(g);
+  });
+}
+
+const sheet=document.getElementById("sheet"),backdrop=document.getElementById("backdrop");
+function openSheet(u,f){
+  document.getElementById("sh-code").textContent=u.code;
+  document.getElementById("sh-floor").textContent=f.name;
+  document.getElementById("sh-size").textContent=u.sqft+" sq ft";
+  document.getElementById("sh-front").textContent=u.front;
+  document.getElementById("sh-wa").href="https://wa.me/"+PHONE+"?text="+encodeURIComponent("Hi, I'm interested in unit "+u.code+" ("+u.sqft+" sq ft, "+f.name+" floor) at Pearl Arcade. Is it still available?");
+  document.body.classList.add("sheet-open");
+}
+backdrop.addEventListener("click",()=>document.body.classList.remove("sheet-open"));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.body.classList.remove("sheet-open");});
+
+render();
+</script>
+
+<script>
+(function(){
+  const holder = document.getElementById("structHolder");
+  if (!window.THREE || !holder) return;
+
+  const scene = new THREE.Scene();
+  const W = () => holder.clientWidth, H = () => holder.clientHeight;
+  const camera = new THREE.PerspectiveCamera(38, W()/H(), 0.1, 100);
+  camera.position.set(9, 6.5, 11);
+  camera.lookAt(0, 2.2, 0);
+
+  const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(W(), H());
+  holder.appendChild(renderer.domElement);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+  const key = new THREE.DirectionalLight(0xbfdcff, 0.9);
+  key.position.set(6, 10, 6);
+  scene.add(key);
+  const warm = new THREE.DirectionalLight(0xE4570B, 0.25);
+  warm.position.set(-6, 3, -4);
+  scene.add(warm);
+
+  const building = new THREE.Group();
+
+  const glassMat = new THREE.MeshPhongMaterial({ color:0x163E5E, transparent:true, opacity:0.85, shininess:60 });
+  const slabMat  = new THREE.MeshPhongMaterial({ color:0x0d2438 });
+  const lineMat  = new THREE.LineBasicMaterial({ color:0xbfe3ff, transparent:true, opacity:0.9 });
+  const greenLine= new THREE.LineBasicMaterial({ color:0x4FDB9C, transparent:true, opacity:0.95 });
+
+  const FW = 7, FD = 4.2, FH = 1.5, FLOORS = 4;
+
+  for (let i = 0; i < FLOORS; i++) {
+    const y = i * (FH + 0.18);
+    // floor volume
+    const box = new THREE.Mesh(new THREE.BoxGeometry(FW, FH, FD), glassMat);
+    box.position.y = y + FH/2;
+    building.add(box);
+    // blueprint edges (ground floor gets availability-green edges)
+    const edges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(FW+0.02, FH+0.02, FD+0.02)),
+      i === 0 ? greenLine : lineMat
+    );
+    edges.position.y = y + FH/2;
+    building.add(edges);
+    // slab between floors
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(FW+0.5, 0.18, FD+0.5), slabMat);
+    slab.position.y = y + FH + 0.09;
+    building.add(slab);
+    // window mullions: vertical lines on front face
+    const pts = [];
+    const cols = 8;
+    for (let c = 1; c < cols; c++) {
+      const x = -FW/2 + (FW/cols)*c;
+      pts.push(new THREE.Vector3(x, y+0.08, FD/2+0.03), new THREE.Vector3(x, y+FH-0.08, FD/2+0.03));
+      pts.push(new THREE.Vector3(x, y+0.08, -FD/2-0.03), new THREE.Vector3(x, y+FH-0.08, -FD/2-0.03));
+    }
+    const mull = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineBasicMaterial({ color:0x6FB3E8, transparent:true, opacity:0.35 }));
+    building.add(mull);
+  }
+
+  // parapet
+  const parapet = new THREE.Mesh(new THREE.BoxGeometry(FW+0.5, 0.3, FD+0.5),
+    new THREE.MeshPhongMaterial({ color:0x1a3a55 }));
+  parapet.position.y = FLOORS*(FH+0.18) + 0.15;
+  building.add(parapet);
+
+  // signage block on roof
+  const sign = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.7, 0.15),
+    new THREE.MeshPhongMaterial({ color:0xE4570B, emissive:0xE4570B, emissiveIntensity:0.45 }));
+  sign.position.set(0, FLOORS*(FH+0.18) + 0.75, 0);
+  building.add(sign);
+
+  // ground plane grid (blueprint feel)
+  const grid = new THREE.GridHelper(26, 26, 0x2a4a66, 0x1a3450);
+  grid.position.y = 0.01;
+  scene.add(grid);
+
+  // road strip in front
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(26, 2.4),
+    new THREE.MeshPhongMaterial({ color:0x0a1826 }));
+  road.rotation.x = -Math.PI/2;
+  road.position.set(0, 0.02, 4.6);
+  scene.add(road);
+
+  scene.add(building);
+
+  // drag to rotate + gentle auto-rotate
+  let targetRot = 0.5, rot = 0.5, dragging = false, lastX = 0, auto = true;
+  const start = x => { dragging = true; lastX = x; auto = false; };
+  const move  = x => { if (!dragging) return; targetRot += (x - lastX) * 0.008; lastX = x; };
+  const end   = () => { dragging = false; setTimeout(()=>auto=true, 3500); };
+
+  holder.addEventListener("pointerdown", e => start(e.clientX));
+  window.addEventListener("pointermove", e => move(e.clientX));
+  window.addEventListener("pointerup", end);
+  holder.addEventListener("touchstart", e => start(e.touches[0].clientX), {passive:true});
+  holder.addEventListener("touchmove",  e => move(e.touches[0].clientX), {passive:true});
+  holder.addEventListener("touchend", end);
+
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function animate(){
+    requestAnimationFrame(animate);
+    if (auto && !reduced) targetRot += 0.0025;
+    rot += (targetRot - rot) * 0.08;
+    building.rotation.y = rot;
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener("resize", () => {
+    camera.aspect = W()/H();
+    camera.updateProjectionMatrix();
+    renderer.setSize(W(), H());
+  });
+})();
+</script>
+
+</body>
+</html>
